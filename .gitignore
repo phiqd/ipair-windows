@@ -1,0 +1,5 @@
+/target/
+/dist/
+/web/index.html
+__pycache__/
+node_modules/

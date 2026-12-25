@@ -22,7 +22,7 @@ All versions are on the [Releases](https://github.com/phiqd/ipair-windows/releas
 
 Needs Windows 10 or later (64-bit) with Bluetooth LE.
 
-Status: version 1.0.3 works with a real iPair. Reports from other PCs are welcome. The log is in `%LOCALAPPDATA%\iPair\iPair.log`.
+Status: version 1.0.2 works with a real iPair. Reports from other PCs are welcome. The log is in `%LOCALAPPDATA%\iPair\iPair.log`.
 
 No Windows PC? The [iPair web app](https://phiqd.github.io/ipair/) has the same screens for Android, computers, and iPhone or iPad with the Bluefy browser.
 

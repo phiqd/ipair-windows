@@ -16,7 +16,7 @@ A small Windows app for the **iPair** and **iPair Pro** Bluetooth adapters for i
 
 Needs Windows 10 or later (64-bit) with Bluetooth LE.
 
-Status: version 1.0.1 was tested with a simulated iPair. Reports from real PCs are welcome. The log is in `%LOCALAPPDATA%\iPair\iPair.log`.
+Status: version 1.0.2 was tested with a simulated iPair. Reports from real PCs are welcome. The log is in `%LOCALAPPDATA%\iPair\iPair.log`.
 
 No Windows PC? The [iPair web app](https://phiqd.github.io/ultra_pair/v3/) has the same screens for Android, computers, and iPhone or iPad with the Bluefy browser.
 
@@ -68,7 +68,7 @@ iPod, iPhone and iPad are trademarks of Apple Inc. Windows is a trademark of Mic
 
 App Windows cho **iPair** và **iPair Pro**. Mở app, giữ nút trên iPair 6 giây, app tự tìm và tự kết nối. Trong app chỉnh được âm lượng, kiểu âm, 5 cột âm và tần số, chọn tai nghe hoặc loa, hẹn giờ tự tắt và cập nhật iPair.
 
-Cần Windows 10 trở lên (64-bit), máy có Bluetooth LE. Bản 1.0.1 mới chạy thử với iPair giả lập.
+Cần Windows 10 trở lên (64-bit), máy có Bluetooth LE. Bản 1.0.2 mới chạy thử với iPair giả lập.
 
 Cách build trên Linux hoặc WSL: cài công cụ như phần [Build](#build), rồi chạy `./build.sh`. Bộ cài nằm trong thư mục `dist`.
 

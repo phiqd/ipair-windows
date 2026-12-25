@@ -14,7 +14,9 @@ const CHIP=()=>{ const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',U=k=>'6e40000'
     if(m.c==='connect'){if(C.failN>0){C.failN--;return re(null,'unreachable')}if(!C.on[m.id])return re(null,'off');C.linked=m.id;const lo=/Update/.test(C.on[m.id].n);return re({sv:[...(lo?[]:[{u:NUS,ch:[{u:U(2),p:12},{u:U(3),p:16}]}]),{u:AE(0),ch:[{u:AE(1),p:12},{u:AE(2),p:16}]}]})}
     if(m.c==='disconnect'){C.linked=null;return re()}
     if(m.c==='write'&&m.s===NUS){const t=m.d.match(/../g).map(h=>String.fromCharCode(parseInt(h,16))).join('');C.lb=(C.lb||'')+t;let i;while((i=C.lb.indexOf('\n'))>=0){const l=C.lb.slice(0,i);C.lb=C.lb.slice(i+1);C.lines.push(l);
-      if(l==='INFO')C.say(m.id,'INFO fw=V2.14.1 proto=1 model='+(C.model||'pro')+' find=1 eqf=1 ld=1');if(l==='GET'){C.say(m.id,'P name=eq1_g v=3');C.say(m.id,'P name=eq_en v=1')}if(l==='STATUS')C.say(m.id,'ST state=A2DP mac=AA name="Loa Phòng Khách" rssi=-50 ipod=NEW')}}
+      if(l==='INFO')C.say(m.id,'INFO fw=V2.14.1 proto=1 model='+(C.model||'pro')+' find=1 eqf=1 ld=1');if(l==='GET'){C.say(m.id,'P name=eq1_g v=3');C.say(m.id,'P name=eq_en v=1')}if(l==='STATUS')C.say(m.id,'ST state=A2DP mac=AA name="Loa Phòng Khách" rssi=-50 ipod=NEW');
+      /* từ firmware V2.16.0: khách bấm ngắt thì máy tắt BLE và tự ngắt; máy cũ báo denied */
+      if(l==='BLE OFF'){if(C.old)C.say(m.id,'ERR BLE reason=denied');else{C.off(m.id);setTimeout(()=>C.drop(),120)}}}}
     re()}}; };
 (async()=>{const b=await chromium.launch();
 const mk=async(w=1180,h=720,o={})=>{const p=await(await b.newContext({viewport:{width:w,height:h},...o})).newPage();p.on('pageerror',e=>ok('lỗi trang',0,e.message));
@@ -24,7 +26,7 @@ const mk=async(w=1180,h=720,o={})=>{const p=await(await b.newContext({viewport:{
 const V=(p,s)=>p.isVisible(s), T=(p,s)=>p.textContent(s), W=(p,ms)=>p.waitForTimeout(ms), app=p=>p.evaluate(()=>S.link==='ble');
 const dir=process.env.SHOT;
 await Promise.all([
- (async()=>{const p=await mk();ok('A chữ đang tìm',/Looking for your device/.test(await T(p,'#natT')));ok('A không nút Connect',!await V(p,'#btnFind')&&!await V(p,'#btnRe')&&!await V(p,'#noBle'));
+ (async()=>{const p=await mk();await p.evaluate(()=>{CHIP.old=true});ok('A chữ đang tìm',/Looking for your device/.test(await T(p,'#natT')));ok('A không nút Connect',!await V(p,'#btnFind')&&!await V(p,'#btnRe')&&!await V(p,'#noBle'));
   ok('A bước 3',/connects by itself/.test(await T(p,'#steps')));if(dir)await p.screenshot({path:dir+'/n_look.png'});
   await p.evaluate(()=>CHIP.adv('A','iPair - 1A2B'));const t=Date.now();await p.waitForSelector('#scrApp:not(.hidden)',{state:'attached',timeout:6000});ok('A tự nối',true,(Date.now()-t)+' ms sau khi phát');await W(p,1500);
   ok('A nhận iPair Pro',/iPair Pro/.test(await p.title()),await p.title());ok('A có tên loa',/Loa Phòng Khách/.test(await T(p,'#pgHome')));
@@ -52,9 +54,14 @@ await Promise.all([
    JLO.onEv=(t,d)=>UPD.onEv(t,d);const t0=Date.now();await JLO.start(new Uint8Array(99),w=>UPD.getLink(w));return{ms:Date.now()-t0,name:UPD.dev.name,fast:CHIP.log.filter(x=>x.startsWith('fast')).length,ask:!!UPD.want}});
   ok('E cập nhật iPair tự nối lại',r.ms<12000&&!r.ask&&r.fast>=2,JSON.stringify(r));await W(p,300);ok('E còn ở màn hình cập nhật',await V(p,'#upd'))})(),
  (async()=>{const p=await mk(1180,720,{colorScheme:'dark'});await p.click('[data-lang=vi]');await W(p,200);ok('F tiếng Việt',/Đang tìm thiết bị/.test(await T(p,'#natT'))&&/App tự kết nối/.test(await T(p,'#steps')));if(dir)await p.screenshot({path:dir+'/n_vi_dark.png'});
-  await p.click('[data-demo]');await W(p,1500);await p.evaluate(()=>CHIP.adv('A','iPair - 1A2B'));await W(p,3000);ok('F đang xem thử thì không chen ngang',await p.evaluate(()=>S.link)==='demo')})(),
+  ok('F không còn nút xem thử',await p.locator('[data-demo]').count()===0);await p.evaluate(()=>startDemo('pro'));await W(p,1500);await p.evaluate(()=>CHIP.adv('A','iPair - 1A2B'));await W(p,3000);ok('F đang xem thử thì không chen ngang',await p.evaluate(()=>S.link)==='demo')})(),
  (async()=>{const p=await mk(420,640);const s=await p.evaluate(()=>document.documentElement.scrollHeight-innerHeight);ok('G cửa sổ nhỏ',s<=0,'cuộn '+s);if(dir)await p.screenshot({path:dir+'/n_small.png'});
   const q=await mk(1180,560);ok('G cửa sổ thấp',await q.evaluate(()=>document.documentElement.scrollHeight-innerHeight)<=0)})(),
  (async()=>{const p=await mk();await p.evaluate(()=>AUTO.since=Date.now()-31000);await W(p,700);ok('H nhắc khi lâu chưa thấy',/Not found yet/.test(await T(p,'#support')));if(dir)await p.screenshot({path:dir+'/n_late.png'});ok('H phông chữ',await p.evaluate(()=>document.fonts.check('600 16px "Be Vietnam Pro"')))})(),
+ (async()=>{/* firmware V2.16.0: bấm ngắt là máy tắt BLE; tên theo thiết bị */const p=await mk();await p.evaluate(()=>CHIP.adv('A','iPair Pro - 1A2B'));await p.waitForSelector('#scrApp:not(.hidden)',{state:'attached',timeout:6000});ok('I nối được tên iPair Pro - XXXX',true);await W(p,1200);
+  await p.click('[data-tab=pgSet]');const t=Date.now();await p.click('#bLeave');await p.waitForSelector('#scrConnect:not(.hidden)',{timeout:3000});ok('I đã gửi BLE OFF',await p.evaluate(()=>CHIP.lines.includes('BLE OFF')),(Date.now()-t)+' ms');
+  ok('I không báo mất kết nối',!/Lost|support/.test(await T(p,'#toast')),await T(p,'#toast'));await W(p,3000);ok('I đứng ở màn hình tìm',!await app(p)&&/Looking/.test(await T(p,'#natT'))&&!await V(p,'#natL'));
+  await p.evaluate(()=>CHIP.adv('A','iPair Pro - 1A2B'));await p.waitForSelector('#scrApp:not(.hidden)',{state:'attached',timeout:6000});ok('I giữ nút lại thì tự nối',true);await W(p,800);
+  /* máy im luôn (mất lệnh): app vẫn thoát */await p.evaluate(()=>{CHIP.say=()=>{};CHIP.drop=()=>{}});await p.click('[data-tab=pgSet]');const t2=Date.now();await p.click('#bLeave');await p.waitForSelector('#scrConnect:not(.hidden)',{timeout:4000});ok('I máy không trả lời vẫn thoát',Date.now()-t2<2500,(Date.now()-t2)+' ms')})(),
 ]);
 console.log(bad.length?'CÓ LỖI: '+bad.join('; '):'TẤT CẢ OK');await b.close()})()

@@ -2,8 +2,6 @@
 
 A small Windows app for the **iPair** and **iPair Pro** Bluetooth adapters for iPod. It finds your iPair and connects by itself.
 
-[Tiếng Việt](#tiếng-việt)
-
 ![iPair for Windows](screenshots/app.png)
 
 ## Download
@@ -33,17 +31,3 @@ No Windows PC? The [iPair web app](https://phiqd.github.io/ultra_pair/v3/) has t
 GNU General Public License v3.0, see [LICENSE](LICENSE). Parts made by others are listed in [THIRD_PARTY.md](THIRD_PARTY.md). Source code notes: [BUILD.md](BUILD.md).
 
 iPod, iPhone and iPad are trademarks of Apple Inc. Windows is a trademark of Microsoft. This project is not affiliated with either company.
-
----
-
-## Tiếng Việt
-
-App Windows cho **iPair** và **iPair Pro**. Trong app chỉnh được âm lượng, kiểu âm, 5 cột âm và tần số, chọn tai nghe hoặc loa, hẹn giờ tự tắt và cập nhật iPair.
-
-1. **Tải** [iPair_Setup_1.0.2.exe](https://github.com/phiqd/ipair-windows/releases/download/v1.0.2/iPair_Setup_1.0.2.exe).
-2. **Chạy file vừa tải.** File cài chưa có chữ ký số nên Windows có thể cảnh báo: bấm **More info**, rồi **Run anyway**.
-3. **Mở iPair** và giữ nút trên iPair 6 giây. App tự tìm và tự kết nối.
-
-Cần Windows 10 trở lên (64-bit), máy có Bluetooth LE.
-
-Giấy phép: GPL-3.0. Ai phát hành bản sửa đổi thì cũng phải mở mã nguồn theo giấy phép này.

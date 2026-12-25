@@ -791,10 +791,18 @@ const OTA={run:false,stop:false,w:[],chunk:120,
         const p=off*100/data.length; $('otaBar').style.width=p.toFixed(1)+'%'; this.msg(`${p.toFixed(0)}% · ${(off/1024/((performance.now()-t0)/1000)).toFixed(1)} KB/s`);
       }
       this.msg(tr('Đang kiểm tra…','Verifying…'));
-      const pE=this.wait(/^(OK|ERR) OTA/,30000); await this.write(enc.encode('OTA END\n')); const e=await pE;
-      if(!e||!/verify=1/.test(e)) throw new Error(e||tr('kiểm tra lỗi','verify failed'));
-      const pP=this.wait(/^(OK|ERR) OTA/,8000); await this.write(enc.encode('OTA APPLY\n')); const ap=await pP;
-      if(!ap||!/^OK OTA APPLY/.test(ap)) throw new Error(ap||'apply');
+      /* firmware tới V2.17.0 kiểm tra xong nhưng không gửi được "OK OTA END" / "OK OTA APPLY" qua BLE: hỏi OTA STATUS */
+      const cmd=async(c,re,ms)=>{ const w=this.wait(re,ms); await this.write(enc.encode(c+'\n')); return w; };
+      let e=await cmd('OTA END',/^((OK|ERR) OTA|EVT OTA ABORT)/,1500), ready=false, ends=1;
+      for(const tE=performance.now();!ready;){
+        if(this.stop||/^(ERR|EVT)|state=OFF/.test(e||'')) throw new Error(e||tr('đã hủy','cancelled'));
+        if(/verify=1|state=READY/.test(e||'')) ready=true;
+        else if(performance.now()-tE>40000||ends>5) throw new Error(tr('kiểm tra lỗi','verify failed'));
+        else if(/state=RX/.test(e||'')){ ends++; e=await cmd('OTA END',/^((OK|ERR) OTA|EVT OTA ABORT)/,1500); }
+        else { await new Promise(r=>setTimeout(r,400)); e=await cmd('OTA STATUS',/^((OK|ERR) OTA|EVT OTA ABORT)/,1500); }
+      }
+      const ap=await cmd('OTA APPLY',/^((OK|ERR) OTA APPLY|EVT OTA (APPLIED|ABORT))/,8000);
+      if(!/^(OK OTA APPLY|EVT OTA APPLIED)/.test(ap||'')) throw new Error(ap||'apply');
       $('otaBar').style.width='100%'; this.msg(tr('Xong! iPair đang khởi động lại với firmware mới.','Done! iPair is restarting with the new firmware.'));
     }catch(err){ this.msg(tr('Lỗi: ','Failed: ')+(err.message||err)+tr(' · máy vẫn chạy bản cũ',' · old firmware still running')); try{ if(rx) await this.write(enc.encode('OTA ABORT\n')); }catch(x){} }
     try{ lock&&lock.release(); }catch(e){}

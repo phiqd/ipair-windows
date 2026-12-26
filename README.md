@@ -6,7 +6,7 @@ A small Windows app for the **iPair** and **iPair Pro** Bluetooth adapters for i
 
 ## Download
 
-1. **Download** [iPair_Setup_1.0.6.exe](https://github.com/phiqd/ipair-windows/releases/download/v1.0.6/iPair_Setup_1.0.6.exe).
+1. **Download** (https://github.com/phiqd/ipair-windows/releases)
 2. **Run it.** No administrator rights needed. The installer is not code-signed yet, so Windows may show a warning: choose **More info**, then **Run anyway**.
 3. **Open iPair** and hold the button on your iPair for 6 seconds. The app finds it and connects.
 
@@ -21,9 +21,6 @@ All versions are on the [Releases](https://github.com/phiqd/ipair-windows/releas
 - English and Vietnamese
 
 Needs Windows 10 or later (64-bit) with Bluetooth LE.
-
-Status: version 1.0.2 works with a real iPair. Reports from other PCs are welcome. The log is in `%LOCALAPPDATA%\iPair\iPair.log`.
-
 No Windows PC? The [iPair web app](https://phiqd.github.io/ipair/) has the same screens for Android, computers, and iPhone or iPad with the Bluefy browser.
 
 ## License

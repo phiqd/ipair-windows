@@ -15,6 +15,9 @@ const CHIP=()=>{ const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',U=k=>'6e40000'
     if(m.c==='disconnect'){C.linked=null;return re()}
     if(m.c==='write'&&m.s===NUS){const t=m.d.match(/../g).map(h=>String.fromCharCode(parseInt(h,16))).join('');C.lb=(C.lb||'')+t;let i;while((i=C.lb.indexOf('\n'))>=0){const l=C.lb.slice(0,i);C.lb=C.lb.slice(i+1);C.lines.push(l);
       if(l==='INFO')C.say(m.id,'INFO fw=V2.14.1 proto=1 model='+(C.model||'pro')+' find=1 eqf=1 ld=1');if(l==='GET'){C.say(m.id,'P name=eq1_g v=3');C.say(m.id,'P name=eq_en v=1')}if(l==='STATUS')C.say(m.id,'ST state=A2DP mac=AA name="Loa Phòng Khách" rssi=-50 ipod=NEW');
+      /* như firmware thật: SET được thì máy tự lưu, lệnh SAVE bị từ chối */
+      if(l.startsWith('SET ')){const [,n,v]=l.split(' ');C.say(m.id,'P name='+n+' v='+v);C.say(m.id,'OK SET name='+n)}
+      if(l==='SAVE')C.say(m.id,'ERR SAVE reason='+(C.saveErr||'denied'));
       /* từ firmware V2.16.0: khách bấm ngắt thì máy tắt BLE và tự ngắt; máy cũ báo denied */
       if(l==='BLE OFF'){if(C.old)C.say(m.id,'ERR BLE reason=denied');else{C.off(m.id);setTimeout(()=>C.drop(),120)}}}}
     re()}}; };
@@ -63,5 +66,10 @@ await Promise.all([
   ok('I không báo mất kết nối',!/Lost|support/.test(await T(p,'#toast')),await T(p,'#toast'));await W(p,3000);ok('I đứng ở màn hình tìm',!await app(p)&&/Looking/.test(await T(p,'#natT'))&&!await V(p,'#natL'));
   await p.evaluate(()=>CHIP.adv('A','iPair Pro - 1A2B'));await p.waitForSelector('#scrApp:not(.hidden)',{state:'attached',timeout:6000});ok('I giữ nút lại thì tự nối',true);await W(p,800);
   /* máy im luôn (mất lệnh): app vẫn thoát */await p.evaluate(()=>{CHIP.say=()=>{};CHIP.drop=()=>{}});await p.click('[data-tab=pgSet]');const t2=Date.now();await p.click('#bLeave');await p.waitForSelector('#scrConnect:not(.hidden)',{timeout:4000});ok('I máy không trả lời vẫn thoát',Date.now()-t2<2500,(Date.now()-t2)+' ms')})(),
+ (async()=>{/* chỉnh âm thanh: máy tự lưu, không được báo "can't save"; lỗi ghi thật thì vẫn báo */const p=await mk();await p.evaluate(()=>CHIP.adv('A','iPair - 1A2B'));await p.waitForSelector('#scrApp:not(.hidden)',{state:'attached',timeout:6000});await W(p,2500);
+  const edit=()=>p.evaluate(()=>{send('SET eq1_g 4');dirty()});await edit();await W(p,3100);
+  ok('J đã gửi SAVE',await p.evaluate(()=>CHIP.lines.includes('SAVE')));ok('J hiện Saved',await T(p,'#saveMsg')==='Saved',await T(p,'#saveMsg'));ok('J không báo nhầm',!/can’t save/.test(await T(p,'#toast')),await T(p,'#toast'));
+  await edit();ok('J chỉnh tiếp vẫn hiện Editing',/Editing/.test(await T(p,'#saveMsg')));await W(p,3100);ok('J lưu lần 2',await T(p,'#saveMsg')==='Saved');
+  await p.evaluate(()=>{CHIP.saveErr='vm'});await edit();await W(p,3100);ok('J lỗi ghi thật vẫn báo',/can’t save/.test(await T(p,'#toast')))})(),
 ]);
 console.log(bad.length?'CÓ LỖI: '+bad.join('; '):'TẤT CẢ OK');await b.close()})()

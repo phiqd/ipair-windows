@@ -675,7 +675,8 @@ function onLine(raw){
   else if(head==='ERR'&&/^PICK/.test(rest)){ SC.picking=''; drawScan(); toast(tr('Không chọn được thiết bị này','Could not choose this one')); }
   else if(head==='ERR'&&/^BLE/.test(rest)) byeNo=true; /* firmware trước V2.16.0 chưa có lệnh tắt BLE */
   else if(head==='OK'){ if(/^SAVE/.test(rest)&&!saveT) saveMsg(tr('Đã lưu','Saved')); }
-  else if(head==='ERR'){ if(/^SAVE/.test(rest)){ S.noSave=true; saveMsg(''); toast(tr('Bản iPair này chưa lưu được. Chỉnh sẽ mất khi tắt máy.','This iPair version can’t save. Changes are lost when it turns off.')); }
+  else if(head==='ERR'){ if(/^SAVE.*denied/.test(rest)){ if(!saveT) saveMsg(tr('Đã lưu','Saved')); /* iPair tự lưu 2 giây sau lần chỉnh cuối */ }
+    else if(/^SAVE/.test(rest)){ S.noSave=true; saveMsg(''); toast(tr('Bản iPair này chưa lưu được. Chỉnh sẽ mất khi tắt máy.','This iPair version can’t save. Changes are lost when it turns off.')); }
     else if(/denied/.test(rest)){ if(S.freqTry&&Date.now()-S.freqTry<2000){ S.freqTry=0; toast(tr('Đổi tần số cần cập nhật iPair','Changing frequency needs an iPair update')); setTimeout(()=>send('GET'),300); } else toast(tr('Bản iPair này chưa có chức năng đó','This iPair version doesn’t support that')); }
     else errToast(rest); }
   renderAll();

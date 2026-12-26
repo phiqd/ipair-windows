@@ -6,7 +6,7 @@ A small Windows app for the **iPair** and **iPair Pro** Bluetooth adapters for i
 
 ## Download
 
-1. **Download** [iPair_Setup_1.0.3.exe](https://github.com/phiqd/ipair-windows/releases/download/v1.0.3/iPair_Setup_1.0.3.exe).
+1. **Download** [iPair_Setup_1.0.6.exe](https://github.com/phiqd/ipair-windows/releases/download/v1.0.6/iPair_Setup_1.0.6.exe).
 2. **Run it.** No administrator rights needed. The installer is not code-signed yet, so Windows may show a warning: choose **More info**, then **Run anyway**.
 3. **Open iPair** and hold the button on your iPair for 6 seconds. The app finds it and connects.
 
